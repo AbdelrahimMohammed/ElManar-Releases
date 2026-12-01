@@ -1,11 +1,11 @@
 # ElManar — Release History & Changelog
 
-A standalone Windows desktop engineering application for **Distribution Feeder Power Flow Analysis** and **Optimal PV & Shunt Capacitor (SC) Placement**.
+A standalone Windows desktop engineering application for **Distribution & Industrial Power Flow Analysis** and **Optimal PV & Shunt Capacitor (SC) Placement**, built to match **ETAP** accuracy across radial, looped, multi-voltage, and multi-subsystem networks.
 
 ---
 
 ## v1.0 — Core Engine & Initial Release
-- Built the **Enhanced Backward/Forward Sweep (BFS)** radial load flow solver (`1e-10` convergence tolerance) with the default **48-Bus Radial Distribution Feeder**.
+- Built the **Enhanced Backward/Forward Sweep (BFS)** radial load flow solver (`1e-10` convergence tolerance) with the default **48-Bus Radial Distribution Feeder (`RealFeeder_GP`)**.
 - Implemented the **MDSPBO** optimization algorithm for optimal placement and commercial sizing of **Shunt Capacitors (SC)**, **Solar PV**, and **Simultaneous PV + SC**.
 - Added the **Multi-Objective Function (MOF)** covering Active Power Loss (`P_loss`), Voltage Deviation Index (`VDI`), Voltage Stability Index (`VSI`), and Total Annual Cost (`TAC`).
 - Added one-click export of results and high-resolution charts to **Excel (`.xlsx`)** and **PNG**.
@@ -17,7 +17,7 @@ A standalone Windows desktop engineering application for **Distribution Feeder P
 - Added the interactive **How It Works** walkthrough explaining the power flow solver, candidate ranking, and optimization stages.
 
 ## v1.4 — Universal ETAP PDF Support & Newton-Raphson Solver
-- Added a universal parser for **ETAP Complete Load Flow Report PDFs (ETAP 12–24+)** and custom Excel feeders, supporting **ZIP Load Models**, **2-Winding / 3-Winding Transformers with Off-Nominal Taps & Phase Shift**, **Shunt Admittance (`Y`)**, **Voltage Regulators**, and **PV/PQ Generators**.
+- Added a universal parser for **ETAP Complete Load Flow Report PDFs (ETAP 12–24+)** and custom Excel feeders, supporting **ZIP Load Models** (`Constant kVA`, `Constant Z`, `Constant I`, `Generic`), **2-Winding / 3-Winding Transformers with Off-Nominal Taps & Phase Shift**, **Shunt Admittance (`Y`)**, **Voltage Regulators**, and **PV/PQ Generators**.
 - Added a **Full Polar AC Newton-Raphson** solver with automatic switching between `BFS` (radial grids) and `Newton-Raphson` (looped grids or feeders with `PV` generation buses).
 - Added **Penetration Sweep** sensitivity studies, an interactive **What-If Sandbox**, and **Adaptive Top-K** candidate bus selection for large feeders.
 
@@ -26,11 +26,15 @@ A standalone Windows desktop engineering application for **Distribution Feeder P
 - Added keyless automatic electricity tariff and equipment pricing presets for **180+ countries**.
 - Added the **VSI Profile Comparison Chart** and an interactive **Single-Line Diagram (SLD)** viewer.
 
-## v1.6 — Latest Release (12× Speedup, Power Factor Objective & GitHub Auto-Updates)
+## v1.6 — Current Release (Multi-Subsystem Grids, 12× Speedup, Power Factor Objective & GitHub Auto-Updates)
 - **Automatic Updates via GitHub Releases:** Added a built-in auto-updater connected directly to this GitHub repository. Whenever a new release is published here, users receive an in-app notification and can download and install the update directly over their existing installation without uninstalling.
+- **Universal Coordinate-Aware ETAP 12–24+ Parser & Multi-Subsystem Solver:**
+  - Upgraded PDF parsing to visual `(X, Y)` coordinate extraction supporting arbitrary ETAP Busbar names (including spaces, colons, and slashes), **Tie Breakers (`Tie Breakr` / `Tie PD`)**, **3-Winding Transformers (`3WTR`)**, **`% MVA Base` Impedances**, and exact X-positioned **ZIP Load** columns.
+  - Upgraded **Polar AC Newton-Raphson** to solve **Multi-Subsystem / Multi-Island Grids** with multiple **Swing Buses** (preserving each Swing's exact `% Mag.` voltage), **PV (`Voltage Control`)** and **PQ (`Mvar/PF Control`)** local generators, and **Phase-Shifting Transformers (`Dyn 30°`, `Dd 0°`, `Dy 30°`)**—verified at **99.965%–100% accuracy** against ETAP across 48-Bus, 141-Bus (ETAP 16), IEEE Std 399 (ETAP 19), and IEEE 3002 (ETAP 19, 5 Subsystems).
+  - Preserves and displays original **ETAP Busbar Names** and **Subsystem tags** across Network Analysis, Charts, IEEE 1159 Diagnostics, Optimization Allocations, and the **ETAP Ready Implementation Checklist**, with multi-subsystem-aware diagnostics distinguishing the main energized grid (`Sub-sys 1`) from isolated VFD/UPS/standby islands.
 - **Up to 12× Faster Optimization with Zero Accuracy Loss (`1e-10`):** Vectorized the internal BFS calculations with NumPy, added **Warm-Start** initialization from the base-case voltage profile, and introduced an **Evaluation Cache** for repeated commercial candidates—preserving exact `1e-10` results.
-- **True Multi-Process Parallel Studies:** Optimization and Penetration Sweep studies can now run simultaneously in separate processes without freezing or blocking each other.
-- **5th Objective Function — Substation Power Factor (`W_PF`):** Added Substation Power Factor improvement as a **Single-Objective** mode, expanded **Multi-Objective Presets** to 7 research-backed weightings, added a **Substation PF Comparison Chart** (with a `95%` grid-code compliance line) and engineering analysis in Results, and documented it in **How It Works**.
-- **Up to 10 Units & Smart Network-Analyzed Top-10 Pairs:** Expanded unit selection to **10 SC / 10 PV** (up to `10×10` in simultaneous mode), with a **Smart Top 10** option that automatically selects the most relevant `(PV, SC)` combinations based on the loaded network's size, voltage profile, and power factor—alongside an **All 100 (`10×10`)** option.
-- **Network-Adaptive Iteration Scaling:** Automatically scales iteration counts across all three accuracy levels (starting at a minimum of `100 / 150 / 200` for standard feeders and increasing for larger networks) to ensure stable MOF convergence.
+- **True Multi-Process Parallel Studies:** Optimization and Penetration Sweep studies run simultaneously in separate processes without blocking each other.
+- **5th Objective Function — Substation Power Factor (`W_PF`):** Added Substation Power Factor improvement as a **Single-Objective** mode, expanded **Multi-Objective Presets** to 7 research-backed weightings with distinct color coding, added a **Substation PF Comparison Chart** (with a `95%` grid-code compliance line) and engineering analysis in Results, and documented it in **How It Works**.
+- **Up to 10 Units & Smart Network-Analyzed Top-10 Pairs:** Expanded unit selection to **10 SC / 10 PV** (up to `10×10` in simultaneous mode), with a **Smart Top 10** recommender tailored to the loaded network's size, voltage profile, and power factor—alongside an **All 100 (`10×10`)** option.
+- **Network-Adaptive Iteration Scaling:** Automatically scales iteration counts across all three accuracy levels (starting at a minimum of `100 / 150 / 200` for standard feeders and increasing for larger grids) to ensure stable MOF convergence.
 - **UI & Installer Refinements:** Rebuilt the **Live Run Visualizer** with centered busbar stepping, generic `Bus 1–Bus N` labels, and proper Arabic RTL alignment; fixed chart legends in all dark themes; added a global error boundary; and enabled custom installation folder selection in `ElManar Setup 1.6.0.exe`.
